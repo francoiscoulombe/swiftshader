@@ -69,6 +69,8 @@ struct alignas(16) StorageImageDescriptor : ImageDescriptor
 	int stencilSlicePitchBytes;  // Layer pitch in case of array image
 	int stencilSamplePitchBytes;
 
+	VkFormat format;  // View format (needed because SPIR-V has no BGRA format qualifier)
+
 	ImageView *memoryOwner;  // Pointer to the view which owns the memory used by the descriptor set
 };
 

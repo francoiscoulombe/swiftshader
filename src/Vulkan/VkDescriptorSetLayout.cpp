@@ -528,6 +528,7 @@ void DescriptorSetLayout::WriteDescriptorSet(Device *device, DescriptorSet *dstS
 			                                      : imageView->slicePitchBytes(VK_IMAGE_ASPECT_COLOR_BIT, 0);
 			storageImage[i].sampleCount = imageView->getSampleCount();
 			storageImage[i].sizeInBytes = static_cast<int>(imageView->getSizeInBytes());
+			storageImage[i].format = imageView->getFormat();
 			storageImage[i].memoryOwner = imageView;
 
 			if(imageView->getFormat().isStencil())

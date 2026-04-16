@@ -1285,6 +1285,21 @@ void SpirvEmitter::EmitImageWrite(const ImageInstruction &instruction)
 		}
 		else
 		{
+			// SPIR-V has no BGRA format qualifier, so layout(rgba8) always maps
+			// to R8G8B8A8. When the actual view format is BGRA, swap R and B
+			// so the write path stores channels in the correct memory order.
+			auto descriptorFormat = *Pointer<Int>(imageDescriptor + OFFSET(vk::StorageImageDescriptor, format));
+			If(descriptorFormat == Int(VK_FORMAT_B8G8R8A8_UNORM) ||
+			   descriptorFormat == Int(VK_FORMAT_B8G8R8A8_SRGB) ||
+			   descriptorFormat == Int(VK_FORMAT_B8G8R8A8_SNORM) ||
+			   descriptorFormat == Int(VK_FORMAT_B8G8R8A8_SINT) ||
+			   descriptorFormat == Int(VK_FORMAT_B8G8R8A8_UINT))
+			{
+				SIMD::Int tmp = texelAndMask[0];
+				texelAndMask[0] = texelAndMask[2];
+				texelAndMask[2] = tmp;
+			}
+
 			WriteImage(instruction, imageDescriptor, &coord, &texelAndMask, imageFormat);
 		}
 	}
@@ -1306,6 +1321,18 @@ void SpirvEmitter::EmitImageWrite(const ImageInstruction &instruction)
 			}
 			else
 			{
+				auto descriptorFormat = *Pointer<Int>(imageDescriptor + OFFSET(vk::StorageImageDescriptor, format));
+				If(descriptorFormat == Int(VK_FORMAT_B8G8R8A8_UNORM) ||
+				   descriptorFormat == Int(VK_FORMAT_B8G8R8A8_SRGB) ||
+				   descriptorFormat == Int(VK_FORMAT_B8G8R8A8_SNORM) ||
+				   descriptorFormat == Int(VK_FORMAT_B8G8R8A8_SINT) ||
+				   descriptorFormat == Int(VK_FORMAT_B8G8R8A8_UINT))
+				{
+					auto tmp = texelAndMask[0];
+					texelAndMask[0] = texelAndMask[2];
+					texelAndMask[2] = tmp;
+				}
+
 				WriteImage(instruction, imageDescriptor, &coord, &texelAndMask, imageFormat);
 			}
 		}
